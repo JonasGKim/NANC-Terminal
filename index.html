@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Insider Alpha · Form 4 Conviction Tracker</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sig:     { green: '#00ff88', red: '#ff3b3b' },
+            cluster: '#f59e0b',
+          },
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased min-h-screen">
+
+  <!-- HEADER -->
+  <header class="border-b border-zinc-800 bg-zinc-950 sticky top-0 z-10">
+    <div class="px-5 py-2.5 flex items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <h1 class="text-sm font-bold tracking-tight text-white uppercase">
+          Insider<span class="text-sig-green">/</span>Alpha
+        </h1>
+        <span class="text-[10px] text-zinc-600 uppercase tracking-[0.2em] hidden md:inline">Form 4 Conviction Tracker</span>
+      </div>
+
+      <div class="flex items-center gap-5">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-600 size-3.5 pointer-events-none"
+               fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input id="search" type="text" autocomplete="off" spellcheck="false"
+            placeholder="Search ticker — try $HIRE"
+            class="search-input bg-zinc-900 border border-zinc-800 rounded px-3 pl-9 py-1.5 text-xs w-72 font-mono uppercase tracking-wider
+                   placeholder:text-zinc-600 text-zinc-200
+                   focus:outline-none focus:border-sig-green focus:ring-1 focus:ring-sig-green/20 transition" />
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="size-1.5 rounded-full bg-sig-green animate-pulse"></span>
+          <span class="text-[10px] text-zinc-600 uppercase tracking-[0.15em]">Live</span>
+        </div>
+
+        <span id="clock" class="text-[11px] text-zinc-500 font-mono tabular-nums hidden lg:block"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- STAT STRIP -->
+  <div class="border-b border-zinc-800">
+    <div class="flex">
+      <div class="px-5 py-1.5 border-r border-zinc-800 flex items-baseline gap-3">
+        <span id="stat-1-label" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em]">Buying</span>
+        <span id="stat-1-value" class="text-sm font-mono font-bold text-sig-green tabular-nums">—</span>
+      </div>
+      <div class="px-5 py-1.5 border-r border-zinc-800 flex items-baseline gap-3">
+        <span id="stat-2-label" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em]">Selling</span>
+        <span id="stat-2-value" class="text-sm font-mono font-bold text-sig-red tabular-nums">—</span>
+      </div>
+      <div class="px-5 py-1.5 border-r border-zinc-800 flex items-baseline gap-3">
+        <span id="stat-3-label" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em]">Clusters</span>
+        <span id="stat-3-value" class="text-sm font-mono font-bold text-cluster tabular-nums">—</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN GRID  ·  2 filter | 7 screener | 3 feed -->
+  <main class="grid grid-cols-12 min-h-[calc(100vh-81px)]">
+
+    <!-- FILTER PANEL -->
+    <nav id="filter-panel" class="col-span-12 lg:col-span-2 border-r border-zinc-800 flex flex-col">
+      <div class="px-3 py-1.5 border-b border-zinc-800">
+        <h2 class="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Filters</h2>
+      </div>
+
+      <div class="px-3 py-3 space-y-4 text-xs">
+
+        <!-- Ticker -->
+        <div>
+          <label for="filter-ticker" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em] block mb-1.5">Ticker</label>
+          <input id="filter-ticker" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. NVDA"
+            class="bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 text-xs font-mono uppercase w-full
+                   text-zinc-200 placeholder:text-zinc-700
+                   focus:outline-none focus:border-zinc-600 transition" />
+        </div>
+
+        <!-- Insider Title -->
+        <div>
+          <label for="filter-title" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em] block mb-1.5">Insider Title</label>
+          <select id="filter-title"
+            class="filter-select bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 text-xs w-full text-zinc-200
+                   focus:outline-none focus:border-zinc-600 transition">
+            <option value="all">All Titles</option>
+            <option value="ceo">CEO</option>
+            <option value="cfo">CFO</option>
+            <option value="director">Director</option>
+            <option value="officer">Officer</option>
+          </select>
+        </div>
+
+        <!-- Transaction Type -->
+        <div>
+          <label class="text-[10px] text-zinc-600 uppercase tracking-[0.15em] block mb-1.5">Transaction</label>
+          <div class="grid grid-cols-2 gap-1" id="filter-type-group">
+            <button data-filter-type="all"     class="filter-type-btn px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded border border-zinc-800 text-zinc-600 hover:border-zinc-600 hover:text-zinc-400 transition-colors">All</button>
+            <button data-filter-type="buy"     class="filter-type-btn px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded border border-zinc-800 text-zinc-600 hover:border-zinc-600 hover:text-zinc-400 transition-colors">Buy</button>
+            <button data-filter-type="sell"    class="filter-type-btn px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded border border-zinc-800 text-zinc-600 hover:border-zinc-600 hover:text-zinc-400 transition-colors">Sell</button>
+            <button data-filter-type="cluster" class="filter-type-btn px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded border border-zinc-800 text-zinc-600 hover:border-zinc-600 hover:text-zinc-400 transition-colors">Cluster</button>
+          </div>
+        </div>
+
+        <!-- Min Value -->
+        <div>
+          <label for="filter-min-value" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em] block mb-1.5">Min Value</label>
+          <input id="filter-min-value" type="number" min="0" step="100000" value="0" placeholder="0"
+            class="bg-zinc-900 border border-zinc-800 rounded px-2.5 py-1 text-xs font-mono w-full
+                   text-zinc-200 placeholder:text-zinc-700
+                   focus:outline-none focus:border-zinc-600 transition" />
+          <div id="filter-min-display" class="text-[10px] text-zinc-600 font-mono mt-1">All trades</div>
+        </div>
+
+        <!-- Reset -->
+        <button id="filter-reset"
+          class="w-full px-2 py-1 text-[10px] font-mono uppercase tracking-wider rounded
+                 border border-zinc-800 text-zinc-600 hover:border-zinc-600 hover:text-zinc-300 transition-colors">
+          Reset Filters
+        </button>
+      </div>
+    </nav>
+
+    <!-- CONVICTION SCREENER -->
+    <section class="col-span-12 lg:col-span-7 border-r border-zinc-800">
+      <div class="px-4 py-1.5 border-b border-zinc-800 flex items-baseline justify-between">
+        <div class="flex items-baseline gap-3">
+          <h2 id="screener-title" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Conviction Screener</h2>
+          <span id="screener-subtitle" class="text-[10px] text-zinc-600">All transactions · ranked by value</span>
+        </div>
+        <span id="screener-count" class="text-[10px] text-zinc-600 font-mono tabular-nums"></span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs">
+          <thead>
+            <tr class="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider border-b border-zinc-800 bg-zinc-900/30">
+              <th data-sort="ticker"       id="th-ticker"  class="text-left  px-4 py-1.5 cursor-pointer select-none hover:text-zinc-400 transition-colors"><span class="th-label">Ticker</span><span class="th-arrow ml-0.5 text-zinc-700">▾</span></th>
+              <th data-sort="insider_name" id="th-insider" class="text-left  px-4 py-1.5 cursor-pointer select-none hover:text-zinc-400 transition-colors"><span class="th-label">Insider</span><span class="th-arrow ml-0.5 text-zinc-700">▾</span></th>
+              <th                          id="th-title"   class="text-left  px-4 py-1.5"><span class="th-label">Title</span></th>
+              <th data-sort="price"        id="th-price"   class="text-right px-4 py-1.5 cursor-pointer select-none hover:text-zinc-400 transition-colors"><span class="th-label">Price</span><span class="th-arrow ml-0.5 text-zinc-700">▾</span></th>
+              <th data-sort="shares"       id="th-shares"  class="text-right px-4 py-1.5 cursor-pointer select-none hover:text-zinc-400 transition-colors"><span class="th-label">Shares</span><span class="th-arrow ml-0.5 text-zinc-700">▾</span></th>
+              <th data-sort="value_usd"    id="th-value"   class="text-right px-4 py-1.5 cursor-pointer select-none hover:text-zinc-400 transition-colors"><span class="th-label">Value</span><span class="th-arrow ml-0.5 text-zinc-700">▾</span></th>
+              <th data-sort="trade_date"   id="th-date"    class="text-right px-4 py-1.5 cursor-pointer select-none hover:text-zinc-400 transition-colors"><span class="th-label">Date</span><span class="th-arrow ml-0.5 text-zinc-700">▾</span></th>
+            </tr>
+          </thead>
+          <tbody id="screener-body"></tbody>
+        </table>
+        <div id="screener-empty" class="hidden py-12 text-center text-zinc-600 text-xs uppercase tracking-widest">
+          No filings match.
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE FEED -->
+    <aside class="col-span-12 lg:col-span-3 flex flex-col">
+      <div class="px-4 py-1.5 border-b border-zinc-800 flex items-baseline justify-between">
+        <h2 id="feed-title" class="text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400">Recent Filings</h2>
+        <span id="feed-status" class="text-[10px] text-zinc-600 uppercase tracking-[0.15em]">Live</span>
+      </div>
+      <ul id="feed" class="flex-1 overflow-y-auto divide-y divide-zinc-800/60"></ul>
+    </aside>
+  </main>
+
+  <!-- TEMPLATES -->
+  <template id="screener-row-tpl">
+    <tr class="border-b border-zinc-800/60 hover:bg-zinc-800/20 transition-colors">
+      <td class="px-4 py-1.5">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-white text-[13px] font-mono tracking-tight" data-field="ticker"></span>
+          <span data-field="cluster" class="hidden text-[10px] font-semibold text-amber-500 bg-zinc-950 border border-amber-500/50 px-1.5 py-0.5 rounded uppercase tracking-wider cluster-pulse"></span>
+        </div>
+      </td>
+      <td class="px-4 py-1.5 text-zinc-500" data-field="insider"></td>
+      <td class="px-4 py-1.5 text-zinc-600 truncate max-w-[12rem]" data-field="title"></td>
+      <td class="px-4 py-1.5 text-right text-zinc-400 font-mono tabular-nums" data-field="price"></td>
+      <td class="px-4 py-1.5 text-right text-zinc-500 font-mono tabular-nums" data-field="shares"></td>
+      <td class="px-4 py-1.5 text-right font-mono tabular-nums font-bold" data-field="value"></td>
+      <td class="px-4 py-1.5 text-right text-zinc-600 font-mono tabular-nums text-[11px]" data-field="date"></td>
+    </tr>
+  </template>
+
+  <template id="feed-item-tpl">
+    <li class="px-4 py-2 hover:bg-zinc-800/20 transition-colors">
+      <div class="flex items-baseline justify-between gap-2 mb-0.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-bold font-mono text-xs tracking-tight" data-field="ticker"></span>
+          <span data-field="type" class="text-[9px] font-semibold uppercase tracking-widest px-1.5 py-px rounded"></span>
+        </div>
+        <span class="text-[10px] text-zinc-500 font-mono tabular-nums whitespace-nowrap" data-field="time"></span>
+      </div>
+      <div class="text-[11px] text-zinc-600 truncate" data-field="insider"></div>
+      <div class="text-xs text-zinc-300 font-mono tabular-nums font-semibold mt-0.5" data-field="value"></div>
+    </li>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

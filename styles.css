@@ -1,0 +1,37 @@
+/* Dark terminal scrollbar */
+#feed::-webkit-scrollbar       { width: 4px; }
+#feed::-webkit-scrollbar-track { background: transparent; }
+#feed::-webkit-scrollbar-thumb { background: #27272a; border-radius: 0; }
+#feed::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+/* Font features */
+html { font-feature-settings: "cv11", "ss01", "ss03"; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+
+/* Cluster badge pulse — gold glow draws the eye to alpha signals */
+@keyframes cluster-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+  50%      { box-shadow: 0 0 8px 2px rgba(245, 158, 11, 0.25); }
+}
+.cluster-pulse { animation: cluster-glow 2.5s ease-in-out infinite; }
+
+/* Search placeholder pulse — subtle recruiter bait */
+@keyframes placeholder-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+.search-input::placeholder {
+  animation: placeholder-pulse 3s ease-in-out infinite;
+}
+
+/* Custom select arrow */
+.filter-select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2352525b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 28px;
+}
+
+html, body { height: 100%; }
+body { overscroll-behavior: none; }
