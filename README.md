@@ -1,4 +1,4 @@
-# Insider Alpha
+# NANC Terminal
 
 Form 4 insider-trading conviction tracker. PEP stack: Postgres (Supabase) +
 Edge Functions + Plain HTML / vanilla JS. No build, no bundler.

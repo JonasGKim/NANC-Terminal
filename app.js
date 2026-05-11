@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════
-//  INSIDER ALPHA  ·  vanilla JS  ·  no build step
+//  NANC TERMINAL  ·  vanilla JS  ·  no build step
 // ════════════════════════════════════════════════════════════════════
 
 // ─── Supabase Config ───────────────────────────────────────────────
@@ -27,7 +27,7 @@ let sb = null;
 function initSupabase() {
   if (!SUPABASE_URL || SUPABASE_URL === 'YOUR_SUPABASE_URL') {
     console.log(
-      '%c[Insider Alpha]%c Mock mode — paste your Supabase URL + anon key in app.js to go live',
+      '%c[NANC]%c Mock mode — paste your Supabase URL + anon key in app.js to go live',
       'color: #00ff88; font-weight: bold', 'color: #71717a'
     );
     return;
@@ -35,7 +35,7 @@ function initSupabase() {
   try {
     sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   } catch (e) {
-    console.warn('[Insider Alpha] Supabase init failed:', e.message);
+    console.warn('[NANC] Supabase init failed:', e.message);
   }
 }
 
@@ -49,7 +49,7 @@ async function loadTrades() {
     .limit(200);
 
   if (error) {
-    console.error('[Insider Alpha] Query failed:', error.message);
+    console.error('[NANC] Query failed:', error.message);
     return MOCK_TRADES;
   }
 
@@ -354,7 +354,7 @@ const RESUME = {
     { name: 'Solidity',   domain: 'On-chain Finance',      level: 'Proficient', years: 2, projects:  6, conviction: 68, since: '2024', flagship: false },
   ],
   experience: [
-    { ticker: 'PROJ', company: 'Insider Alpha (this app)', role: 'Architect & Builder',      impact: 'Bloomberg-grade Form 4 tracker · zero deps',  date: '2026-Q2' },
+    { ticker: 'PROJ', company: 'NANC Terminal (this app)',  role: 'Architect & Builder',      impact: 'Bloomberg-grade Form 4 tracker · zero deps',  date: '2026-Q2' },
     { ticker: 'EXP',  company: 'Stealth Quant Fund',       role: 'Senior Engineer',          impact: 'Order-router latency 4.2ms → 380μs',          date: '2025-Q4' },
     { ticker: 'OSS',  company: 'Open Source',              role: 'Maintainer',               impact: '1.2k★ pandas-style Form 4 parser library',    date: '2025-Q1' },
     { ticker: 'EDU',  company: 'MIT — 6.S081 / 6.824',     role: 'Distributed Systems',      impact: 'Built Raft KV store, MapReduce, FUSE FS',     date: '2024-Q3' },
@@ -450,7 +450,7 @@ function activateHireMode() {
 
 function deactivateHireMode() {
   HIRE_MODE = false;
-  document.title = 'Insider Alpha · Form 4 Conviction Tracker';
+  document.title = 'NANC Terminal · Form 4 Conviction Tracker';
 
   $('#filter-panel').classList.remove('opacity-30', 'pointer-events-none');
 
